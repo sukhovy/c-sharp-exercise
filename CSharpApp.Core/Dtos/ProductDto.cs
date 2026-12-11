@@ -15,7 +15,7 @@ public sealed class Product
     public string? Description { get; set; }
 
     [JsonPropertyName("images")]
-    public List<string> Images { get; } = [];
+    public List<string> Images { get; set; } = [];
 
     [JsonPropertyName("thumbnail")]
     public string? Thumbnail { get; set; }

@@ -9,5 +9,10 @@
     <Project Path="CSharpApp.Core/CSharpApp.Core.csproj" />
     <Project Path="CSharpApp.Infrastructure/CSharpApp.Infrastructure.csproj" />
   </Folder>
-  <Folder Name="/tests/" />
+  <Folder Name="/tests/">
+    <Project Path="CSharpApp.Api.IntegrationTests/CSharpApp.Api.IntegrationTests.csproj" />
+    <Project Path="CSharpApp.Application.UnitTests/CSharpApp.Application.UnitTests.csproj" />
+    <Project Path="CSharpApp.Core.UnitTests/CSharpApp.Core.UnitTests.csproj" />
+    <Project Path="CSharpApp.Infrastructure.UnitTests/CSharpApp.Infrastructure.UnitTests.csproj" />
+  </Folder>
 </Solution>

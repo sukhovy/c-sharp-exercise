@@ -9,12 +9,15 @@ public static class HttpConfiguration
             .AddResilienceHandler("retry", (pipeline, context) =>
             {
                 var settings = context.ServiceProvider.GetRequiredService<IOptions<HttpClientSettings>>().Value;
-                pipeline.AddRetry(new HttpRetryStrategyOptions
+                var retry = new HttpRetryStrategyOptions
                 {
                     MaxRetryAttempts = settings.RetryCount,
                     Delay = TimeSpan.FromMilliseconds(settings.SleepDuration),
                     BackoffType = DelayBackoffType.Constant,
-                });
+                };
+                // POST, PUT, PATCH and DELETE are not retried: repeating them could apply a change twice.
+                retry.DisableForUnsafeHttpMethods();
+                pipeline.AddRetry(retry);
             });
 
         services.AddOptions<HttpClientFactoryOptions>(RestApiSettings.HttpClientName)

@@ -19,14 +19,10 @@ public class ProductsService : IProductsService
     {
         // Created per call: this service is a singleton, a cached client would pin its handler and miss DNS changes.
         var httpClient = _httpClientFactory.CreateClient(RestApiSettings.HttpClientName);
-        var response = await httpClient.GetAsync(_restApiSettings.Products);
-        response.EnsureSuccessStatusCode();
-        var content = await response.Content.ReadAsStringAsync();
-        var res = JsonSerializer.Deserialize<ProductsResponse>(content)?.Products ?? [];
-        foreach (var _ in res)
-        {
-            _logger.LogInformation($"Fetched : {res.Count} number of products");
-        }
+        // GetFromJsonAsync throws HttpRequestException on a non-success status and reads the body as a stream.
+        var response = await httpClient.GetFromJsonAsync<ProductsResponse>(_restApiSettings.Products);
+        var res = response?.Products ?? [];
+        _logger.LogInformation("Fetched {Count} products", res.Count);
         return res.AsReadOnly();
     }
 }
