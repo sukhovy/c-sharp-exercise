@@ -2,7 +2,7 @@
 
 An ASP.NET Core API on .NET 10 that serves data from <https://dummyjson.com>.
 
-A solution to a take-home assignment, see [docs/ASSIGNMENT.md](docs/ASSIGNMENT.md). Work in progress.
+A solution to a take-home assignment, see [docs/ASSIGNMENT.md](docs/ASSIGNMENT.md).
 
 ## Run
 
