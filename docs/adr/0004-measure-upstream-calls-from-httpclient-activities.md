@@ -14,16 +14,17 @@ A middleware of our own, `IntegrationPerformanceMiddleware`, reads these activit
 
 ## Example
 
-The log of one request to `/api/v1/me`, which logs in to the upstream API and then reads the profile. Only the trace id (shortened) and the message of each line are shown; the real lines are JSON with more fields.
+The log of one request to `/api/v1/me`, which reads the profile from the upstream API with the caller's token. Only the trace id (shortened) and the message of each line are shown; the real lines are JSON with more fields.
 
 ```
-cc1fa868  Upstream "POST" "https://dummyjson.com/auth/login" responded 200 in 220.7284 ms
-cc1fa868  Upstream "GET" "https://dummyjson.com/auth/me" responded 200 in 70.4100 ms
-cc1fa868  Upstream calls: 2, 291.1384 ms in total
-cc1fa868  HTTP "GET" "/api/v1/me" responded 200 in 367.8855 ms
+43f106e0  Upstream "GET" "https://dummyjson.com/auth/me" responded 200 in 49.8228 ms
+43f106e0  Upstream calls: 1, 49.8228 ms in total
+43f106e0  HTTP "GET" "/api/v1/me" responded 200 in 56.3426 ms
 ```
 
-The first three lines come from the middleware. The last one is the request summary of Serilog request logging.
+The first two lines come from the middleware. The last one is the request summary of Serilog request logging.
+
+When this decision was made, `/me` also logged in to the upstream API on every request, so the same log had two upstream calls and a total of 291 ms. [ADR 0005](0005-caller-logs-in-and-me-requires-the-token.md) removed that login.
 
 ## Alternatives
 
