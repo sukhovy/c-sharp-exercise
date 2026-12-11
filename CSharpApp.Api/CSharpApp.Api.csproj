@@ -7,6 +7,11 @@
     </ItemGroup>
 
     <ItemGroup>
+        <!-- Holds the development credentials of the upstream API, so it must not get into a published application. -->
+        <Content Update="appsettings.Development.json" CopyToPublishDirectory="Never" />
+    </ItemGroup>
+
+    <ItemGroup>
       <ProjectReference Include="..\CSharpApp.Core\CSharpApp.Core.csproj" />
       <ProjectReference Include="..\CSharpApp.Infrastructure\CSharpApp.Infrastructure.csproj" />
     </ItemGroup>

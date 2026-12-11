@@ -18,10 +18,10 @@ Then open <http://localhost:5225/api/v1/getproducts>.
 
 ```
 docker build -t csharpapp .
-docker run --rm -p 8080:8080 csharpapp
+docker run --rm -p 8080:8080 -e RestApiSettings__Username=emilys -e RestApiSettings__Password=emilyspass csharpapp
 ```
 
-Then open <http://localhost:8080/api/v1/getproducts>.
+Then open <http://localhost:8080/api/v1/getproducts>. The two variables are the upstream credentials that `/api/v1/me` needs; the other endpoints work without them.
 
 ## Test
 
@@ -41,7 +41,7 @@ dotnet test
 - **CQRS with MediatR 12.5.0.** See [ADR 0001](docs/adr/0001-use-mediatr-12.5.0.md).
 - **New endpoints keep the original route naming.** See [ADR 0002](docs/adr/0002-keep-original-route-naming.md).
 - **Built-in request validation of .NET 10.** See [ADR 0003](docs/adr/0003-built-in-request-validation.md).
-- **JWT auth and `/api/v1/me`.** The application logs in to the upstream API itself with the credentials from `appsettings.json` and uses the token to call the upstream `/auth/me`. The caller sends no token. Product and category requests go without it: those upstream endpoints are public.
+- **JWT auth and `/api/v1/me`.** The application logs in to the upstream API itself with the configured credentials and uses the token to call the upstream `/auth/me`. The caller sends no token. Product and category requests go without it: those upstream endpoints are public.
   - The attached Postman and Insomnia collections send a Bearer token to our `/me`. It looks like a copy of the dummyjson `/auth/me` request (same name, same auth block) and contradicts the assignment text, which says to use the credentials from `appsettings.json`, so the header is ignored. How it could be used is described in [Security and performance concerns](#security-and-performance-concerns).
 - **Cancellation.** The request's `CancellationToken` reaches the upstream call, so an aborted request stops it too.
 - **Request logging and correlation.** Serilog request logging middleware writes one summary line per incoming request with its duration. All log lines written while handling a request carry the same `TraceId`, so they can be matched to each other and to the request.
@@ -53,6 +53,7 @@ dotnet test
 ## Security and performance concerns
 
 - **`/me` is open to anyone.** Not solved: this API has no authentication of its own. The attached collections already send a Bearer token to `/me`, and that is the way to improve the security of this API further: add a separate login endpoint, where the caller gets a token, and make `/me` answer 401 without a valid one.
+- **The upstream password was stored in `appsettings.json`.** Solved: the credentials were moved to `appsettings.Development.json`, which is used for local runs only and is not published, so the published application and the Docker image contain no password. Outside Development the credentials come from the `RestApiSettings__Username` and `RestApiSettings__Password` environment variables. The assignment provides the credentials in `appsettings.json`; they are those of a public test user, so keeping them in the repository for local runs is acceptable, but a real secret would go to a secret store.
 
 ## Future improvements
 
