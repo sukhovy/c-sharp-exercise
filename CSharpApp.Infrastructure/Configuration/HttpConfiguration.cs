@@ -6,20 +6,20 @@ public static class HttpConfiguration
     {
         public IServiceCollection AddHttpConfiguration()
         {
+            // The standard handler: a total timeout, retries, a circuit breaker and a timeout per attempt.
             services.AddHttpClient(RestApiSettings.HttpClientName, (provider, client) =>
                     client.BaseAddress = new Uri(provider.GetRequiredService<IOptions<RestApiSettings>>().Value.BaseUrl!))
-                .AddResilienceHandler("retry", (pipeline, context) =>
+                .AddStandardResilienceHandler()
+                .Configure((resilience, provider) =>
                 {
-                    var settings = context.ServiceProvider.GetRequiredService<IOptions<HttpClientSettings>>().Value;
-                    var retry = new HttpRetryStrategyOptions
-                    {
-                        MaxRetryAttempts = settings.RetryCount,
-                        Delay = TimeSpan.FromMilliseconds(settings.SleepDuration),
-                        BackoffType = DelayBackoffType.Constant,
-                    };
+                    var settings = provider.GetRequiredService<IOptions<HttpClientSettings>>().Value;
+                    resilience.TotalRequestTimeout.Timeout = settings.TotalTimeout;
+                    resilience.AttemptTimeout.Timeout = settings.AttemptTimeout;
+                    resilience.Retry.MaxRetryAttempts = settings.RetryCount;
+                    resilience.Retry.Delay = TimeSpan.FromMilliseconds(settings.SleepDuration);
+                    resilience.Retry.BackoffType = DelayBackoffType.Constant;
                     // POST, PUT, PATCH and DELETE are not retried: repeating them could apply a change twice.
-                    retry.DisableForUnsafeHttpMethods();
-                    pipeline.AddRetry(retry);
+                    resilience.Retry.DisableForUnsafeHttpMethods();
                 });
 
             services.AddOptions<HttpClientFactoryOptions>(RestApiSettings.HttpClientName)

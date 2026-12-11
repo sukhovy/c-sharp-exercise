@@ -12,7 +12,8 @@ public static class AuthEndpoints
                     var login = await sender.Send(command, cancellationToken);
                     return login is null ? Results.Unauthorized() : Results.Ok(login);
                 })
-                .WithName("Login");
+                .WithName("Login")
+                .RequireRateLimiting(RateLimitingConfiguration.LoginPolicy);
 
             // The profile of the caller. The caller proves who they are with the token from the login above.
             endpoints.MapGet("me", async (HttpRequest request, ISender sender, CancellationToken cancellationToken) =>

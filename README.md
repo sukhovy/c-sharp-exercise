@@ -39,7 +39,8 @@ dotnet test
 ## Design decisions
 
 - **`HttpClient` from `IHttpClientFactory`, settings through `IOptions`.** The original service created one `HttpClient` with `new` and set `BaseAddress` on every request, so every call after the first returned 500. The retry and handler lifetime settings from `appsettings.json` were never applied. Now a named client is configured once, and tests can replace its network.
-- **Retries with `Microsoft.Extensions.Http.Resilience`.** It replaces `Microsoft.Extensions.Http.Polly`, which depends on a deprecated package. POST, PUT, PATCH and DELETE are not retried: repeating them could apply a change twice.
+- **Retries, timeouts and a circuit breaker for upstream calls.** The standard handler of `Microsoft.Extensions.Http.Resilience`, which replaces `Microsoft.Extensions.Http.Polly` and its deprecated dependency. An attempt is cut off after 3 seconds and the whole call after 10; both are settings. POST, PUT, PATCH and DELETE are not retried: repeating them could apply a change twice.
+- **Rate limiting.** The built-in middleware of ASP.NET Core answers 429 before the upstream API is called: 100 requests per minute per client address for the API, 5 for `/login`. The health checks are not limited.
 - **CQRS with Mediator.** MediatR changed its license after 12.5.0, so the solution moved to Mediator: the same interfaces, an MIT license and handler lookup generated at build time. See [ADR 0006](docs/adr/0006-replace-mediatr-with-mediator.md).
 - **New endpoints keep the original route naming.** See [ADR 0002](docs/adr/0002-keep-original-route-naming.md).
 - **Built-in request validation of .NET 10.** See [ADR 0003](docs/adr/0003-built-in-request-validation.md).
@@ -57,14 +58,13 @@ dotnet test
 ## Security and performance concerns
 
 - **Credentials in `appsettings.json` mean a stored password and an open `/me`.** If the application logs in with its own credentials, as the assignment says, `/me` returns the profile to anyone who asks, and the repository and the Docker image contain a password. Solved: the caller logs in and sends the token, and the application stores no credentials. A `/me` request is also one upstream call instead of two: about 50 ms instead of 320 to 370 ms.
-- **Nothing limits login attempts or requests with a made-up token.** Not solved. Only the upstream API can check a password or a token, so every attempt costs an upstream call. Solution: rate limiting, see [Future improvements](#future-improvements).
+- **Login attempts and requests with a made-up token cost an upstream call.** Only the upstream API can check a password or a token. Solved with the rate limits above. Behind a proxy the forwarded headers have to be enabled: without them every caller has the address of the proxy, and they all share one limit.
+- **An upstream API that does not answer holds our requests.** An attempt had only the 100 second default of `HttpClient`. Solved with the timeouts above. Measured with an upstream address that does not answer: a GET fails after 9.4 seconds, three attempts of 3 seconds, and a POST after 3 seconds.
 - **Passwords and tokens pass through this API, and it listens on plain HTTP.** Neither is written to the logs. The rest belongs to the deployment: a proxy or an ingress in front that opens only the HTTPS port. Redirecting to HTTPS, the `UseHttpsRedirection()` line commented out in the original code, is not enough: by then the password or token has already travelled unencrypted.
 - **`getproducts` returns every product in one response.** Not solved. Today that is 194 products: about 300 KB read from the upstream API and 126 KB sent to the caller on every request. `getproductsbycategory` works the same way. Solution: paging with `limit` and `skip`, which the upstream API already supports. It changes what the original endpoint returns, so it needs a decision first.
 
 ## Future improvements
 
-- **Timeouts and a circuit breaker for upstream calls.** Today there are only retries: with an unreachable upstream API a request took 12.5 seconds before it failed. `AddStandardResilienceHandler()` from the package already in use adds a timeout per attempt, a total timeout and a circuit breaker.
-- **Rate limiting.** The built-in middleware of ASP.NET Core (`AddRateLimiter()`), stricter for `/login`. It also protects the quota of the upstream API (`x-ratelimit-limit: 100`), which all our callers share.
 - **More specific error responses.** Every failure of the upstream API becomes 500 now. An `IExceptionHandler` can map a failed upstream call to 502 and a timeout to 504. `UseStatusCodePages()` gives responses without a body, such as 404 for an unknown product, a ProblemDetails body.
 - **Compression.** The upstream API sends the product list as 306 KB, and as 46 KB when asked to compress it; our response is 126 KB. Both sides have a ready switch: automatic decompression on the `HttpClient` handler and the response compression middleware.
 - **Metrics and tracing with OpenTelemetry.** .NET 10 already publishes metrics for memory, CPU, the thread pool and HTTP durations, and `HttpClient` reports the activities our middleware reads. OpenTelemetry can export both with no custom code. With the `Azure.Monitor.OpenTelemetry.AspNetCore` package they appear in Application Insights.

@@ -4,6 +4,7 @@ using CSharpApp.Infrastructure.Configuration;
 using CSharpApp.Tests.Shared;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Polly.Timeout;
 using Xunit;
 
 namespace CSharpApp.Infrastructure.UnitTests;
@@ -40,6 +41,21 @@ public sealed class HttpConfigurationTests
         Assert.Single(upstream.Requests);
     }
 
+    // Checks that an upstream API that does not answer cannot hold a call forever: each attempt is cut off
+    // after the attempt timeout and retried, and the call then fails. Without a timeout of ours an attempt
+    // waited for the 100 seconds of the HttpClient default.
+    [Fact]
+    public async Task Get_WhenUpstreamDoesNotAnswer_TimesOutOnEveryAttempt()
+    {
+        var upstream = new StubHttpMessageHandler("{}") { Delay = Timeout.InfiniteTimeSpan };
+        using var provider = BuildProvider(upstream);
+
+        await Assert.ThrowsAsync<TimeoutRejectedException>(
+            () => CreateClient(provider).GetAsync("products", TestContext.Current.CancellationToken));
+
+        Assert.Equal(3, upstream.Requests.Count);
+    }
+
     private static HttpClient CreateClient(ServiceProvider provider) =>
         provider.GetRequiredService<IHttpClientFactory>().CreateClient(RestApiSettings.HttpClientName);
 
@@ -52,6 +68,8 @@ public sealed class HttpConfigurationTests
                 ["HttpClientSettings:LifeTime"] = "5",
                 ["HttpClientSettings:RetryCount"] = "2",
                 ["HttpClientSettings:SleepDuration"] = "1",
+                ["HttpClientSettings:AttemptTimeout"] = "00:00:00.050",
+                ["HttpClientSettings:TotalTimeout"] = "00:00:05",
             })
             .Build();
 

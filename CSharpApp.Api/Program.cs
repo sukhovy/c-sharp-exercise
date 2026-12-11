@@ -8,6 +8,8 @@ builder.Services.AddOpenApi();
 builder.Services.AddDefaultConfiguration(builder.Configuration);
 builder.Services.AddHttpConfiguration();
 builder.Services.AddProblemDetails();
+// A caller that sends too many requests is answered with 429 before the upstream API is called.
+builder.Services.AddRateLimitingConfiguration();
 // Built-in validation of minimal API parameters (.NET 10): an invalid request is answered with 400 and the errors per field.
 builder.Services.AddValidation();
 // In Development a request that cannot be bound throws by default and would end up as 500. Keep it 400 everywhere.
@@ -23,6 +25,8 @@ app.UseSerilogRequestLogging();
 app.UseMiddleware<IntegrationPerformanceMiddleware>();
 // Unhandled exceptions become a ProblemDetails response instead of an empty 500.
 app.UseExceptionHandler();
+// The limits are set per endpoint below: one for the API, a stricter one for login, none for the health checks.
+app.UseRateLimiter();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -33,7 +37,8 @@ if (app.Environment.IsDevelopment())
 //app.UseHttpsRedirection();
 
 // Every endpoint of the API is under api/v1. The endpoints themselves are in the Endpoints folder, one file per feature.
-var api = app.NewVersionedApi().MapGroup("api/v{version:apiVersion}").HasApiVersion(1.0);
+var api = app.NewVersionedApi().MapGroup("api/v{version:apiVersion}").HasApiVersion(1.0)
+    .RequireRateLimiting(RateLimitingConfiguration.ApiPolicy);
 api.MapProductsEndpoints();
 api.MapCategoriesEndpoints();
 api.MapAuthEndpoints();
