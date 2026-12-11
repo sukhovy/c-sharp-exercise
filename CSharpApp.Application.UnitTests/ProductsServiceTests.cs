@@ -41,8 +41,35 @@ public sealed class ProductsServiceTests
         Assert.Equal(HttpStatusCode.InternalServerError, exception.StatusCode);
     }
 
-    private ProductsService CreateService(StubHttpMessageHandler upstream) =>
-        new(new StubHttpClientFactory(upstream), Options.Create(new RestApiSettings { Products = "products" }), _logger);
+    // Checks that one product is requested by its id and read from the response.
+    [Fact]
+    public async Task GetProduct_ReturnsProductFromUpstream()
+    {
+        var upstream = new StubHttpMessageHandler(UpstreamJson.Product);
+
+        var product = await CreateService(upstream).GetProduct(1, TestContext.Current.CancellationToken);
+
+        Assert.Equal("Essence Mascara Lash Princess", product?.Title);
+        var request = Assert.Single(upstream.Requests);
+        Assert.Equal("https://upstream.test/products/1", request.RequestUri?.AbsoluteUri);
+    }
+
+    // Checks that an unknown id is "no product" and not an error: the upstream API answers 404 for it.
+    [Fact]
+    public async Task GetProduct_WhenUpstreamReturnsNotFound_ReturnsNull()
+    {
+        var upstream = new StubHttpMessageHandler("""{ "message": "Product with id '0' not found" }""", HttpStatusCode.NotFound);
+
+        var product = await CreateService(upstream).GetProduct(0, TestContext.Current.CancellationToken);
+
+        Assert.Null(product);
+    }
+
+    private ProductsService CreateService(StubHttpMessageHandler upstream)
+    {
+        var settings = new RestApiSettings { Products = "products", Product = "products" };
+        return new ProductsService(new StubHttpClientFactory(upstream), Options.Create(settings), _logger);
+    }
 
     private sealed class StubHttpClientFactory(HttpMessageHandler handler) : IHttpClientFactory
     {

@@ -8,6 +8,8 @@ builder.Services.AddOpenApi();
 builder.Services.AddDefaultConfiguration(builder.Configuration);
 builder.Services.AddHttpConfiguration();
 builder.Services.AddProblemDetails();
+// In Development a request that cannot be bound throws by default and would end up as 500. Keep it 400 everywhere.
+builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false);
 // The version is part of the route (api/v{version}), so read it from the URL segment only.
 builder.Services.AddApiVersioning(options => options.ApiVersionReader = new UrlSegmentApiVersionReader());
 
@@ -34,6 +36,14 @@ versionedEndpointRouteBuilder.MapGet("api/v{version:apiVersion}/getproducts", as
         return products;
     })
     .WithName("GetProducts")
+    .HasApiVersion(1.0);
+
+versionedEndpointRouteBuilder.MapGet("api/v{version:apiVersion}/getproduct/{id}", async (int id, ISender sender, CancellationToken cancellationToken) =>
+    {
+        var product = await sender.Send(new GetProductQuery(id), cancellationToken);
+        return product is null ? Results.NotFound() : Results.Ok(product);
+    })
+    .WithName("GetProduct")
     .HasApiVersion(1.0);
 
 // Self: the process answers. No checks run, so an upstream outage does not get a healthy instance restarted.

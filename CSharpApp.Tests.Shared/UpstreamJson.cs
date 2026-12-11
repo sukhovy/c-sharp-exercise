@@ -3,6 +3,15 @@ namespace CSharpApp.Tests.Shared;
 /// <summary>Response bodies in the shape the upstream API returns them.</summary>
 internal static class UpstreamJson
 {
+    public const string Product = """
+        {
+          "id": 1,
+          "title": "Essence Mascara Lash Princess",
+          "price": 9.99,
+          "images": ["https://cdn.example.test/1/1.webp"]
+        }
+        """;
+
     public const string Products = """
         {
           "products": [
