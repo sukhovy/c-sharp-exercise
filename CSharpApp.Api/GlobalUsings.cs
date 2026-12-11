@@ -4,6 +4,7 @@ global using System.Collections.Concurrent;
 global using System.Diagnostics;
 global using System.Net.Http.Headers;
 global using Asp.Versioning;
+global using CSharpApp.Api.Endpoints;
 global using CSharpApp.Api.Middleware;
 global using CSharpApp.Application.Auth;
 global using CSharpApp.Application.Categories;
