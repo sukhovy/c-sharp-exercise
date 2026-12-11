@@ -16,7 +16,7 @@ Use the built-in validation: `AddValidation()` at startup and data annotation at
 
 FluentValidation. It expresses complex rules better: conditional, cross-field and asynchronous ones, each in its own validator class. Not chosen because the rules here are two simple ones (a title is required, a price is greater than zero), and FluentValidation needs a validator class, its registration and a place that calls it, where the built-in validation needs two attributes.
 
-This differs from ADR 0001, where the unused package was kept. There the platform offered no replacement; here .NET 10 does.
+This differs from the other unused package, MediatR. There the platform offers no replacement, so a library stayed: first MediatR itself ([ADR 0001](0001-use-mediatr-12.5.0.md)), then Mediator ([ADR 0006](0006-replace-mediatr-with-mediator.md)). Here .NET 10 has one.
 
 ## Consequences
 

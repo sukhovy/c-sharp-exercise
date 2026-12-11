@@ -36,14 +36,32 @@ Then open <http://localhost:8080/api/v1/getproducts>.
 dotnet test
 ```
 
+## Endpoints
+
+| Method | Route | Answer |
+|---|---|---|
+| GET | `/api/v1/getproducts` | all products |
+| GET | `/api/v1/getproduct/{id}` | one product, 404 for an unknown id |
+| POST | `/api/v1/createproduct` | 201 with the created product, 400 for an invalid one |
+| GET | `/api/v1/getcategories` | categories with slug, name and url |
+| GET | `/api/v1/getcategorylist` | category slugs |
+| GET | `/api/v1/getproductsbycategory/{slug}` | products of one category |
+| POST | `/api/v1/login` | an access token, 401 for wrong credentials |
+| GET | `/api/v1/me` | the profile of the caller, 401 without a valid token |
+| GET | `/health/live` | 200 while the process runs |
+| GET | `/health/ready` | 200 while the upstream API answers too |
+
+[CSharpApp.Api.http](CSharpApp.Api/CSharpApp.Api.http) has a request for each of them.
+
 ## Design decisions
 
 - **`HttpClient` from `IHttpClientFactory`, settings through `IOptions`.** The original service created one `HttpClient` with `new` and set `BaseAddress` on every request, so every call after the first returned 500. The retry and handler lifetime settings from `appsettings.json` were never applied. Now a named client is configured once, and tests can replace its network.
 - **Retries, timeouts and a circuit breaker for upstream calls.** The standard handler of `Microsoft.Extensions.Http.Resilience`, which replaces `Microsoft.Extensions.Http.Polly` and its deprecated dependency. An attempt is cut off after 3 seconds and the whole call after 10; both are settings. POST, PUT, PATCH and DELETE are not retried: repeating them could apply a change twice.
 - **Rate limiting.** The built-in middleware of ASP.NET Core answers 429 before the upstream API is called: 100 requests per minute per client address for the API, 5 for `/login`. The health checks are not limited.
 - **CQRS with Mediator.** MediatR changed its license after 12.5.0, so the solution moved to Mediator: the same interfaces, an MIT license and handler lookup generated at build time. See [ADR 0006](docs/adr/0006-replace-mediatr-with-mediator.md).
+- **The layers are kept as in the original**, as the assignment asks. The services that call the upstream API stay in Application behind interfaces from Core, where `ProductsService` already was. A handler is the entry point of a use case and calls a service. Every handler is one line today, because every use case is one upstream call.
 - **New endpoints keep the original route naming.** See [ADR 0002](docs/adr/0002-keep-original-route-naming.md).
-- **Built-in request validation of .NET 10.** See [ADR 0003](docs/adr/0003-built-in-request-validation.md).
+- **.NET 10 and C# 14 features in use.** Built-in validation of minimal API requests instead of FluentValidation ([ADR 0003](docs/adr/0003-built-in-request-validation.md)), C# 14 extension members for service registration and endpoint mapping, OpenAPI 3.1 documents, the `.slnx` solution format, and `dotnet test` on Microsoft.Testing.Platform.
 - **JWT: the caller logs in, and `/api/v1/me` requires the token.** `POST /api/v1/login` passes the caller's username and password to the upstream API and returns the access token. `GET /api/v1/me` passes that token to the upstream `/auth/me` and returns the profile; without a token the upstream API accepts, the answer is 401. See [ADR 0005](docs/adr/0005-caller-logs-in-and-me-requires-the-token.md).
   - **This departs from one sentence of the assignment**, which says to use the credentials from `appsettings.json`. The reason is the first item under [Security and performance concerns](#security-and-performance-concerns). The credentials are the same ones, of dummyjson's public test user; the caller sends them.
   - The attached Postman and Insomnia collections work unchanged: they already send a Bearer token to our `/me`.

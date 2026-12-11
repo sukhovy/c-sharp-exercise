@@ -1,7 +1,61 @@
 @HostAddress = http://localhost:5225
 @Version = v1
 
+### All products
+
 GET {{HostAddress}}/api/{{Version}}/getproducts
 Accept: application/json
 
-###
+### One product
+
+GET {{HostAddress}}/api/{{Version}}/getproduct/1
+Accept: application/json
+
+### Create a product
+
+POST {{HostAddress}}/api/{{Version}}/createproduct
+Content-Type: application/json
+
+{
+  "title": "Phone",
+  "price": 9.99
+}
+
+### Categories
+
+GET {{HostAddress}}/api/{{Version}}/getcategories
+Accept: application/json
+
+### Category slugs
+
+GET {{HostAddress}}/api/{{Version}}/getcategorylist
+Accept: application/json
+
+### Products of one category
+
+GET {{HostAddress}}/api/{{Version}}/getproductsbycategory/beauty
+Accept: application/json
+
+### Log in with dummyjson's public test user
+
+# @name login
+POST {{HostAddress}}/api/{{Version}}/login
+Content-Type: application/json
+
+{
+  "username": "emilys",
+  "password": "emilyspass"
+}
+
+### Profile of the caller, with the token from the login above
+
+GET {{HostAddress}}/api/{{Version}}/me
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### Health: the process
+
+GET {{HostAddress}}/health/live
+
+### Health: the process and the upstream API
+
+GET {{HostAddress}}/health/ready
