@@ -1,65 +1,43 @@
-# C# Assessment app
+# CSharpApp
 
-An application for C# (.net) knowledge assessment
+An ASP.NET Core API on .NET 10 that serves data from <https://dummyjson.com>.
 
-## Description
+A solution to a take-home assignment, see [docs/ASSIGNMENT.md](docs/ASSIGNMENT.md). Work in progress.
 
-This is a web application that interacts with a 3rd party service (<https://dummyjson.com>, see its [docs](https://dummyjson.com/docs)) and serves data
+## Run
 
-We have to do some code refactoring and implement some new features
+Requires the .NET 10 SDK.
 
-## Code refactoring
+```
+dotnet run --project CSharpApp.Api
+```
 
-Seems that the use of http client is not so much efficient
+Then open <http://localhost:5225/api/v1/getproducts>.
 
-Let's make a different, more solid, approach/implementation
+## Test
 
-Feel free to justify and do any changes you consider necessary to improve the code quality and performance
+```
+dotnet test
+```
 
-## New features
+## Design decisions
 
-**#1**
+- **Named `HttpClient` from `IHttpClientFactory`.** The original service created its own `HttpClient` with `new` and kept it for the whole life of the application. The problems with that:
+  - it set `BaseAddress` on each request, so every call after the first returned 500;
+  - a client that is never recreated does not pick up DNS changes;
+  - `HttpClientSettings` from `appsettings.json` (handler lifetime, retry count, delay) were never applied, so there were no retries;
+  - the client could not be replaced in tests.
+- **Settings through `IOptions`.** The original read them from a second service container built with `BuildServiceProvider()`.
+- **Retries with `Microsoft.Extensions.Http.Resilience`.** It replaces `Microsoft.Extensions.Http.Polly`, which depends on a deprecated package. POST, PUT, PATCH and DELETE are not retried: repeating them could apply a change twice.
+- **CQRS with MediatR 12.5.0.** See [ADR 0001](docs/adr/0001-use-mediatr-12.5.0.md).
+- **Cancellation.** The request's `CancellationToken` reaches the upstream call, so an aborted request stops it too.
+- **Fixes in the original code.** Product images were always empty, each request wrote a log line per product, and the response was buffered into a string before parsing.
 
-Right now only the **getAll** method supported for **products**
+## AI usage
 
-We have to implement **getOne** and **create** methods also
+The work was done with Claude Code under the rules in [CLAUDE.md](CLAUDE.md).
 
-> **Note:** the upstream service only *simulates* writes. A successful create returns a success response (with a generated id) but nothing is stored, so do not expect to read the created product back. A success response is the requirement.
+- AI: analysis of the original code, drafts of code, tests and documentation.
+- Me: design decisions, review of every change, all commits.
 
-**#2**
-
-Add implementation for **categories**
-
-> **Note:** the upstream service exposes categories as read-only. Implement the read operations it supports.
-
-**#3**
-
-3rd party service supports JWT auth. We have to implement and support it. Use the credentials provided in the appsettings.json file (they belong to dummyjson's public test user, no need to register your own).
-
-> **Note:** the upstream product endpoints are public, so the token is not required to call them. To keep JWT relevant, also expose a **/me** endpoint in our API that returns the authenticated user's profile by calling the upstream `/auth/me` with the bearer token.
-
-**#4**
-
-We must measure and log the performance of the integrations. Create a middleware to achieve this.
-
-## Implementation
-
-* Try to understand and keep the architectural approach.
-* Add unit testing.
-* Add integration testing.
-* Add docker support.
-* Using CQRS pattern will be considered as a strong plus.
-* Add health check for the api and self.
-* The attached collections (postman/insomnia) will help you with the requests. They include the upstream dummyjson requests and our own API's, including `/me`.
-* Feel Free to use any AI agent but describe which areas where created by it and why.
-* Add a README.md file with instructions to run the application and tests.
-* The application must be implemented in C# using .NET 10 and take advantage of its features.
-* Explain your design decisions and the reasons behind them in the README.md file.
-* Εxtra points will be given for raising security and performance concerns and providing solutions to them.
-* The application must be implemented in a clean and maintainable way, following SOLID principles and best practices.
-* The application must be implemented in a way that is easy to understand and maintain, with clear separation of concerns and a well-defined architecture.
-* The application must be implemented in a way that is easy to test, with a focus on unit testing and integration testing.
-* Do as much possible in the application to make it production-ready, including error handling, logging, and monitoring. in the 4-6hrs time Frame.
-* Suggest any improvements or new features that could be added to the application in the future.
-* Frequent commits and show of git usage will be appreciated
-* Create a **new public repository** for your solution and push your work there. Do **not** fork this repository or push a branch to it, so that other candidates' solutions stay hidden from each other.
+Why: it speeds up the mechanical part and lets claims be checked by running things instead of assuming them.
