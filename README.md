@@ -45,6 +45,7 @@ dotnet test
   - The attached Postman and Insomnia collections send a Bearer token to our `/me`. It looks like a copy of the dummyjson `/auth/me` request (same name, same auth block) and contradicts the assignment text, which says to use the credentials from `appsettings.json`, so the header is ignored. How it could be used is described in [Security and performance concerns](#security-and-performance-concerns).
 - **Cancellation.** The request's `CancellationToken` reaches the upstream call, so an aborted request stops it too.
 - **Request logging and correlation.** Serilog request logging middleware writes one summary line per incoming request with its duration. All log lines written while handling a request carry the same `TraceId`, so they can be matched to each other and to the request.
+- **Integration performance middleware.** `IntegrationPerformanceMiddleware` writes one log line per call to the upstream API (method, address, result and duration) and one line per request with the number of calls and their total time, all with the `TraceId` of the incoming request. It measures nothing by hand: `HttpClient` already reports every request it sends as an activity, the same data OpenTelemetry would export, and the middleware collects them. See [ADR 0004](docs/adr/0004-measure-upstream-calls-from-httpclient-activities.md).
 - **Error handling.** Unhandled exceptions become a ProblemDetails response with status 500. Its `traceId` is the same id the log lines of that request carry. Mapping upstream failures to more specific status codes is not done yet.
 - **Health checks.** `/health/live` reports the process itself and runs no checks, so an upstream outage does not get a healthy instance restarted. `/health/ready` also calls the upstream API, with a 5 second timeout.
 - **Fixes in the original code.** Product images were always empty, each request wrote a log line per product, and the response was buffered into a string before parsing.
@@ -55,7 +56,7 @@ dotnet test
 
 ## Future improvements
 
-- **OpenTelemetry with Application Insights.** Not implemented. The best way to measure dependency requests is OpenTelemetry: .NET already produces a trace span and a duration metric for every `HttpClient` call, so no custom code is needed. Exported to Azure Monitor, they appear in Application Insights as dependencies with timings, next to the incoming request that caused them. It takes the `Azure.Monitor.OpenTelemetry.AspNetCore` package and one line in `Program.cs`, enabled only when a connection string is configured.
+- **OpenTelemetry with Application Insights.** Not implemented. The integration performance middleware only writes the `HttpClient` activities to the log. OpenTelemetry can export the same activities and the built-in duration metric with no custom code. Exported to Azure Monitor, they appear in Application Insights as dependencies with timings, next to the incoming request that caused them. It takes the `Azure.Monitor.OpenTelemetry.AspNetCore` package and one line in `Program.cs`, enabled only when a connection string is configured.
 
 ## AI usage
 

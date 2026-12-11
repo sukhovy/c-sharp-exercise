@@ -19,6 +19,8 @@ var app = builder.Build();
 
 // One summary line per incoming request. It shares its TraceId with every log line written while handling it.
 app.UseSerilogRequestLogging();
+// One line per call to the upstream API with its duration, and their number and total time per request. Placed before the exception handler, so the total of a failed request is logged too.
+app.UseMiddleware<IntegrationPerformanceMiddleware>();
 // Unhandled exceptions become a ProblemDetails response instead of an empty 500.
 app.UseExceptionHandler();
 

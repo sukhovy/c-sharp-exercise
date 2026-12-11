@@ -1,6 +1,9 @@
 // Global using directives
 
+global using System.Collections.Concurrent;
+global using System.Diagnostics;
 global using Asp.Versioning;
+global using CSharpApp.Api.Middleware;
 global using CSharpApp.Application.Auth;
 global using CSharpApp.Application.Categories;
 global using CSharpApp.Application.Products;
