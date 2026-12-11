@@ -3,6 +3,21 @@ namespace CSharpApp.Tests.Shared;
 /// <summary>Response bodies in the shape the upstream API returns them.</summary>
 internal static class UpstreamJson
 {
+    /// <summary>
+    /// Serves both auth calls, because the stub answers every request with one body: it has the
+    /// accessToken of the login response and the fields of the profile.
+    /// </summary>
+    public const string AuthUser = """
+        {
+          "id": 1,
+          "username": "emilys",
+          "email": "emily.johnson@x.dummyjson.com",
+          "firstName": "Emily",
+          "lastName": "Johnson",
+          "accessToken": "test-access-token"
+        }
+        """;
+
     public const string Categories = """
         [
           { "slug": "beauty", "name": "Beauty", "url": "https://dummyjson.com/products/category/beauty" },

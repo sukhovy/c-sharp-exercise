@@ -9,6 +9,7 @@ public static class DefaultConfiguration
 
         services.AddSingleton<IProductsService, ProductsService>();
         services.AddSingleton<ICategoriesService, CategoriesService>();
+        services.AddSingleton<IAuthService, AuthService>();
         services.AddMediatR(mediatr => mediatr.RegisterServicesFromAssemblyContaining<GetProductsQuery>());
 
         return services;

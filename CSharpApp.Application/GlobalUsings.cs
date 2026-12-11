@@ -2,6 +2,7 @@
 
 global using System.ComponentModel.DataAnnotations;
 global using System.Net;
+global using System.Net.Http.Headers;
 global using System.Net.Http.Json;
 global using CSharpApp.Core.Dtos;
 global using CSharpApp.Core.Interfaces;

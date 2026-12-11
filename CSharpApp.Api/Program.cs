@@ -81,6 +81,15 @@ versionedEndpointRouteBuilder.MapGet("api/v{version:apiVersion}/getproductsbycat
     .WithName("GetProductsByCategory")
     .HasApiVersion(1.0);
 
+// The profile of the user configured in RestApiSettings. The application logs in to the upstream API itself, the caller sends no token.
+versionedEndpointRouteBuilder.MapGet("api/v{version:apiVersion}/me", async (ISender sender, CancellationToken cancellationToken) =>
+    {
+        var profile = await sender.Send(new GetProfileQuery(), cancellationToken);
+        return profile;
+    })
+    .WithName("GetProfile")
+    .HasApiVersion(1.0);
+
 // Self: the process answers. No checks run, so an upstream outage does not get a healthy instance restarted.
 app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
 // Self and the upstream API: the instance can actually serve requests.
