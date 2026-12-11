@@ -41,6 +41,7 @@ dotnet test
 - **CQRS with MediatR 12.5.0.** See [ADR 0001](docs/adr/0001-use-mediatr-12.5.0.md).
 - **Cancellation.** The request's `CancellationToken` reaches the upstream call, so an aborted request stops it too.
 - **Request logging and correlation.** Serilog request logging middleware writes one summary line per incoming request with its duration. All log lines written while handling a request carry the same `TraceId`, so they can be matched to each other and to the request.
+- **Error handling.** Unhandled exceptions become a ProblemDetails response with status 500. Its `traceId` is the same id the log lines of that request carry. Mapping upstream failures to more specific status codes is not done yet.
 - **Health checks.** `/health/live` reports the process itself and runs no checks, so an upstream outage does not get a healthy instance restarted. `/health/ready` also calls the upstream API, with a 5 second timeout.
 - **Fixes in the original code.** Product images were always empty, each request wrote a log line per product, and the response was buffered into a string before parsing.
 

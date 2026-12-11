@@ -15,6 +15,8 @@ var app = builder.Build();
 
 // One summary line per incoming request. It shares its TraceId with every log line written while handling it.
 app.UseSerilogRequestLogging();
+// Unhandled exceptions become a ProblemDetails response instead of an empty 500.
+app.UseExceptionHandler();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
