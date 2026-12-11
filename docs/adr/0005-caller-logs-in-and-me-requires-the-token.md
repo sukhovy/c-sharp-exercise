@@ -44,6 +44,6 @@ This departs from one sentence of the assignment: the credentials are no longer 
 
 The attached collections work unchanged: a token obtained from dummyjson directly and one obtained from our `/login` are the same kind of token, and `/me` accepts both.
 
-The upstream API is the only one that can tell whether a token is valid, so every `/me` request costs an upstream call, also one with a made-up token. Together with the missing limit on login attempts this makes rate limiting more important; it is listed in the README under future improvements.
+The upstream API is the only one that can tell whether a token is valid, so every `/me` request costs an upstream call, also one with a made-up token. Login attempts had no limit either. Both are covered by rate limiting, added after this decision: 100 requests per minute per client address for the API and 5 for `/login`, see the README.
 
 Passwords and tokens now pass through this API, so callers must reach it over HTTPS only. The right way is not to listen on HTTP for callers at all: a proxy or an ingress in front opens only the HTTPS port, so a caller with `http://` in the address cannot connect and sends nothing. Redirecting from HTTP to HTTPS, which is what the `UseHttpsRedirection()` line commented out in the original code does, is not enough for an API: the redirect answers a request whose password or token has already travelled unencrypted. This belongs to the deployment, not to the code of this application; the README lists it under security concerns.
