@@ -20,7 +20,7 @@ public sealed class ProductsServiceTests
     {
         var upstream = new StubHttpMessageHandler(UpstreamJson.Products);
 
-        await CreateService(upstream).GetProducts();
+        await CreateService(upstream).GetProducts(TestContext.Current.CancellationToken);
 
         var record = Assert.Single(_logger.Collector.GetSnapshot());
         Assert.Equal(LogLevel.Information, record.Level);
@@ -35,7 +35,8 @@ public sealed class ProductsServiceTests
     {
         var upstream = new StubHttpMessageHandler("""{ "message": "failed" }""", HttpStatusCode.InternalServerError);
 
-        var exception = await Assert.ThrowsAsync<HttpRequestException>(() => CreateService(upstream).GetProducts());
+        var exception = await Assert.ThrowsAsync<HttpRequestException>(
+            () => CreateService(upstream).GetProducts(TestContext.Current.CancellationToken));
 
         Assert.Equal(HttpStatusCode.InternalServerError, exception.StatusCode);
     }

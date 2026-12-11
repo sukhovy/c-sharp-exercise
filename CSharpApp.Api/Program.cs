@@ -24,9 +24,9 @@ if (app.Environment.IsDevelopment())
 
 var versionedEndpointRouteBuilder = app.NewVersionedApi();
 
-versionedEndpointRouteBuilder.MapGet("api/v{version:apiVersion}/getproducts", async (IProductsService productsService) =>
+versionedEndpointRouteBuilder.MapGet("api/v{version:apiVersion}/getproducts", async (ISender sender, CancellationToken cancellationToken) =>
     {
-        var products = await productsService.GetProducts();
+        var products = await sender.Send(new GetProductsQuery(), cancellationToken);
         return products;
     })
     .WithName("GetProducts")
