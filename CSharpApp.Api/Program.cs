@@ -92,11 +92,20 @@ versionedEndpointRouteBuilder.MapPost("api/v{version:apiVersion}/login", async (
     .WithName("Login")
     .HasApiVersion(1.0);
 
-// The profile of the user configured in RestApiSettings. The application logs in to the upstream API itself, the caller sends no token.
-versionedEndpointRouteBuilder.MapGet("api/v{version:apiVersion}/me", async (ISender sender, CancellationToken cancellationToken) =>
+// The profile of the caller. The caller proves who they are with the token from the login above.
+versionedEndpointRouteBuilder.MapGet("api/v{version:apiVersion}/me", async (HttpRequest request, ISender sender, CancellationToken cancellationToken) =>
     {
-        var profile = await sender.Send(new GetProfileQuery(), cancellationToken);
-        return profile;
+        // No Bearer token: 401 without calling the upstream API.
+        if (!AuthenticationHeaderValue.TryParse(request.Headers.Authorization, out var authorization)
+            || !"Bearer".Equals(authorization.Scheme, StringComparison.OrdinalIgnoreCase)
+            || string.IsNullOrEmpty(authorization.Parameter))
+        {
+            return Results.Unauthorized();
+        }
+
+        var profile = await sender.Send(new GetProfileQuery(authorization.Parameter), cancellationToken);
+        // No profile: the upstream API did not accept the token, it is invalid or expired.
+        return profile is null ? Results.Unauthorized() : Results.Ok(profile);
     })
     .WithName("GetProfile")
     .HasApiVersion(1.0);

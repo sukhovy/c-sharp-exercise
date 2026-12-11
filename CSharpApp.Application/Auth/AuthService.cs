@@ -19,20 +19,21 @@ public sealed class AuthService(
         return await response.Content.ReadFromJsonAsync<LoginResult>(cancellationToken);
     }
 
-    public async Task<UserProfile> GetProfile(CancellationToken cancellationToken)
+    public async Task<UserProfile?> GetProfile(string accessToken, CancellationToken cancellationToken)
     {
-        var settings = restApiSettings.Value;
-        // Logs in on every call: the token is not cached yet.
-        var login = await Login(settings.Username!, settings.Password!, cancellationToken);
-        var accessToken = login?.AccessToken ?? throw new InvalidOperationException("The upstream API returned no access token.");
-        using var request = new HttpRequestMessage(HttpMethod.Get, settings.Me);
+        var httpClient = CreateClient();
+        using var request = new HttpRequestMessage(HttpMethod.Get, restApiSettings.Value.Me);
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
 
-        var httpClient = CreateClient();
         using var response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+        // The upstream API issued the token and is the one that checks it. It answers 401 to an invalid or expired one.
+        if (response.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            return null;
+        }
+
         response.EnsureSuccessStatusCode();
-        var profile = await response.Content.ReadFromJsonAsync<UserProfile>(cancellationToken);
-        return profile ?? throw new InvalidOperationException("The upstream API returned an empty profile.");
+        return await response.Content.ReadFromJsonAsync<UserProfile>(cancellationToken);
     }
 
     // Created per call: this service is a singleton, a cached client would pin its handler and miss DNS changes.
