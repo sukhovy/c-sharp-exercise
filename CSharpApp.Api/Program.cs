@@ -32,4 +32,9 @@ versionedEndpointRouteBuilder.MapGet("api/v{version:apiVersion}/getproducts", as
     .WithName("GetProducts")
     .HasApiVersion(1.0);
 
+// Self: the process answers. No checks run, so an upstream outage does not get a healthy instance restarted.
+app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
+// Self and the upstream API: the instance can actually serve requests.
+app.MapHealthChecks("/health/ready");
+
 app.Run();

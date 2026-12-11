@@ -40,6 +40,7 @@ dotnet test
 - **Retries with `Microsoft.Extensions.Http.Resilience`.** It replaces `Microsoft.Extensions.Http.Polly`, which depends on a deprecated package. POST, PUT, PATCH and DELETE are not retried: repeating them could apply a change twice.
 - **CQRS with MediatR 12.5.0.** See [ADR 0001](docs/adr/0001-use-mediatr-12.5.0.md).
 - **Cancellation.** The request's `CancellationToken` reaches the upstream call, so an aborted request stops it too.
+- **Health checks.** `/health/live` reports the process itself and runs no checks, so an upstream outage does not get a healthy instance restarted. `/health/ready` also calls the upstream API, with a 5 second timeout.
 - **Fixes in the original code.** Product images were always empty, each request wrote a log line per product, and the response was buffered into a string before parsing.
 
 ## AI usage

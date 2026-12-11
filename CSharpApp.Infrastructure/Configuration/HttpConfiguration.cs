@@ -24,6 +24,9 @@ public static class HttpConfiguration
             .Configure<IOptions<HttpClientSettings>>((factory, settings) =>
                 factory.HandlerLifetime = TimeSpan.FromMinutes(settings.Value.LifeTime));
 
+        services.AddHealthChecks()
+            .AddCheck<UpstreamApiHealthCheck>("upstream-api", timeout: TimeSpan.FromSeconds(5));
+
         return services;
     }
 }
