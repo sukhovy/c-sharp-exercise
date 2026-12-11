@@ -2,8 +2,6 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddSerilog(logger => logger.ReadFrom.Configuration(builder.Configuration));
 
-// Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 builder.Services.AddDefaultConfiguration(builder.Configuration);
 builder.Services.AddHttpConfiguration();
@@ -32,13 +30,11 @@ app.UseStatusCodePages();
 // The limits are set per endpoint below: one for the API, a stricter one for login, none for the health checks.
 app.UseRateLimiter();
 
-// Configure the HTTP request pipeline.
+// The OpenAPI document is served in Development only.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
-
-//app.UseHttpsRedirection();
 
 // Every endpoint of the API is under api/v1. The endpoints themselves are in the Endpoints folder, one file per feature.
 var api = app.NewVersionedApi().MapGroup("api/v{version:apiVersion}").HasApiVersion(1.0)

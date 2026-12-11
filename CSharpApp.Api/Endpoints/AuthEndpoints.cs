@@ -16,17 +16,15 @@ public static class AuthEndpoints
                 .RequireRateLimiting(RateLimitingConfiguration.LoginPolicy);
 
             // The profile of the caller. The caller proves who they are with the token from the login above.
-            endpoints.MapGet("me", async (HttpRequest request, ISender sender, CancellationToken cancellationToken) =>
+            endpoints.MapGet("me", async (BearerToken? token, ISender sender, CancellationToken cancellationToken) =>
                 {
                     // No Bearer token: 401 without calling the upstream API.
-                    if (!AuthenticationHeaderValue.TryParse(request.Headers.Authorization, out var authorization)
-                        || !"Bearer".Equals(authorization.Scheme, StringComparison.OrdinalIgnoreCase)
-                        || string.IsNullOrEmpty(authorization.Parameter))
+                    if (token is null)
                     {
                         return Results.Unauthorized();
                     }
 
-                    var profile = await sender.Send(new GetProfileQuery(authorization.Parameter), cancellationToken);
+                    var profile = await sender.Send(new GetProfileQuery(token.Value), cancellationToken);
                     // No profile: the upstream API did not accept the token, it is invalid or expired.
                     return profile is null ? Results.Unauthorized() : Results.Ok(profile);
                 })
