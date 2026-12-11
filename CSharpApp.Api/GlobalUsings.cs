@@ -10,6 +10,6 @@ global using CSharpApp.Application.Auth;
 global using CSharpApp.Application.Categories;
 global using CSharpApp.Application.Products;
 global using CSharpApp.Infrastructure.Configuration;
-global using MediatR;
+global using Mediator;
 global using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 global using Serilog;

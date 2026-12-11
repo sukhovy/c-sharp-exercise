@@ -45,7 +45,7 @@ dotnet test
   - the client could not be replaced in tests.
 - **Settings through `IOptions`.** The original read them from a second service container built with `BuildServiceProvider()`.
 - **Retries with `Microsoft.Extensions.Http.Resilience`.** It replaces `Microsoft.Extensions.Http.Polly`, which depends on a deprecated package. POST, PUT, PATCH and DELETE are not retried: repeating them could apply a change twice.
-- **CQRS with MediatR 12.5.0.** See [ADR 0001](docs/adr/0001-use-mediatr-12.5.0.md).
+- **CQRS with Mediator.** The solution started on MediatR, pinned to 12.5.0, the last version before its license changed. It then moved to Mediator, a library with the same interfaces, an MIT license and handler lookup generated at build time. See [ADR 0006](docs/adr/0006-replace-mediatr-with-mediator.md), which replaces [ADR 0001](docs/adr/0001-use-mediatr-12.5.0.md).
 - **New endpoints keep the original route naming.** See [ADR 0002](docs/adr/0002-keep-original-route-naming.md).
 - **Built-in request validation of .NET 10.** See [ADR 0003](docs/adr/0003-built-in-request-validation.md).
 - **JWT auth: the caller logs in, and `/api/v1/me` requires the token.** `POST /api/v1/login` passes the caller's username and password to the upstream API and returns the access token. `GET /api/v1/me` requires that token as `Authorization: Bearer`, passes it to the upstream `/auth/me` and returns the profile. Without a token, or with one the upstream API does not accept, the answer is 401. The application stores no credentials. Product and category requests go without a token: those upstream endpoints are public. See [ADR 0005](docs/adr/0005-caller-logs-in-and-me-requires-the-token.md).

@@ -3,7 +3,7 @@ namespace CSharpApp.Application.Products;
 public sealed class CreateProductCommandHandler(IProductsService productsService)
     : IRequestHandler<CreateProductCommand, Product>
 {
-    public Task<Product> Handle(CreateProductCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Product> Handle(CreateProductCommand request, CancellationToken cancellationToken)
     {
         var product = new Product
         {
@@ -13,6 +13,6 @@ public sealed class CreateProductCommandHandler(IProductsService productsService
             Category = request.Category,
         };
 
-        return productsService.CreateProduct(product, cancellationToken);
+        return await productsService.CreateProduct(product, cancellationToken);
     }
 }

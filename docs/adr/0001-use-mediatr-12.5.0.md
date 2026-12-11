@@ -1,6 +1,6 @@
 # ADR 0001: Use MediatR 12.5.0 for CQRS
 
-Status: accepted, 2026-12-11
+Status: replaced by [ADR 0006](0006-replace-mediatr-with-mediator.md), 2026-12-11
 
 ## Context
 

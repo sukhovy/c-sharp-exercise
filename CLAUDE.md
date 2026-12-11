@@ -11,7 +11,7 @@ Api -> Infrastructure -> Application -> Core
 | Project | Contains |
 |---|---|
 | `CSharpApp.Core` | DTOs, interfaces, settings |
-| `CSharpApp.Application` | use cases: MediatR requests and handlers, services behind Core interfaces |
+| `CSharpApp.Application` | use cases: Mediator requests and handlers, services behind Core interfaces |
 | `CSharpApp.Infrastructure` | service registration, HTTP client configuration, resilience |
 | `CSharpApp.Api` | endpoints, middleware, application startup |
 
