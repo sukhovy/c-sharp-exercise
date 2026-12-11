@@ -83,6 +83,15 @@ versionedEndpointRouteBuilder.MapGet("api/v{version:apiVersion}/getproductsbycat
     .WithName("GetProductsByCategory")
     .HasApiVersion(1.0);
 
+// The caller's credentials go to the upstream API, which checks them and issues the token.
+versionedEndpointRouteBuilder.MapPost("api/v{version:apiVersion}/login", async (LoginCommand command, ISender sender, CancellationToken cancellationToken) =>
+    {
+        var login = await sender.Send(command, cancellationToken);
+        return login is null ? Results.Unauthorized() : Results.Ok(login);
+    })
+    .WithName("Login")
+    .HasApiVersion(1.0);
+
 // The profile of the user configured in RestApiSettings. The application logs in to the upstream API itself, the caller sends no token.
 versionedEndpointRouteBuilder.MapGet("api/v{version:apiVersion}/me", async (ISender sender, CancellationToken cancellationToken) =>
     {

@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text.Json;
 using CSharpApp.Application.Auth;
 using CSharpApp.Core.Settings;
@@ -9,6 +10,44 @@ namespace CSharpApp.Application.UnitTests;
 
 public sealed class AuthServiceTests
 {
+    // Checks that a login the upstream API accepts gives its access token.
+    [Fact]
+    public async Task Login_ReturnsTheAccessToken()
+    {
+        var upstream = new StubHttpMessageHandler(UpstreamJson.AuthUser);
+
+        var login = await CreateService(upstream).Login("emilys", "emilyspass", TestContext.Current.CancellationToken);
+
+        Assert.Equal("test-access-token", login?.AccessToken);
+    }
+
+    // Checks that rejected credentials are "not logged in" and not an error: the upstream API answers 400 for them.
+    [Fact]
+    public async Task Login_WhenUpstreamRejectsCredentials_ReturnsNull()
+    {
+        var upstream = new StubHttpMessageHandler("""{ "message": "Invalid credentials" }""", HttpStatusCode.BadRequest);
+
+        var login = await CreateService(upstream).Login("emilys", "wrong", TestContext.Current.CancellationToken);
+
+        Assert.Null(login);
+    }
+
+    // Checks that an upstream failure during login still surfaces as an exception and is not mistaken for rejected credentials.
+    [Fact]
+    public async Task Login_WhenUpstreamFails_Throws()
+    {
+        var upstream = new StubHttpMessageHandler("{}", HttpStatusCode.InternalServerError);
+
+        await Assert.ThrowsAsync<HttpRequestException>(
+            () => CreateService(upstream).Login("emilys", "emilyspass", TestContext.Current.CancellationToken));
+    }
+
+    private static AuthService CreateService(StubHttpMessageHandler upstream)
+    {
+        var settings = new RestApiSettings { Auth = "auth/login", Me = "auth/me" };
+        return new AuthService(new StubHttpClientFactory(upstream), Options.Create(settings));
+    }
+
     // Checks the whole flow: log in with the configured credentials, then read the profile with the token from that login.
     [Fact]
     public async Task GetProfile_LogsInAndSendsTheTokenAsBearer()
