@@ -14,6 +14,15 @@ dotnet run --project CSharpApp.Api
 
 Then open <http://localhost:5225/api/v1/getproducts>.
 
+## Run in Docker
+
+```
+docker build -t csharpapp .
+docker run --rm -p 8080:8080 csharpapp
+```
+
+Then open <http://localhost:8080/api/v1/getproducts>.
+
 ## Test
 
 ```
