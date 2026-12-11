@@ -1,13 +1,13 @@
 namespace CSharpApp.Core.Dtos;
 
-public sealed class Category
+public sealed record Category
 {
     [JsonPropertyName("slug")]
-    public string? Slug { get; set; }
+    public string? Slug { get; init; }
 
     [JsonPropertyName("name")]
-    public string? Name { get; set; }
+    public string? Name { get; init; }
 
     [JsonPropertyName("url")]
-    public string? Url { get; set; }
+    public string? Url { get; init; }
 }

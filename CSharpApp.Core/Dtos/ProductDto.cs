@@ -1,53 +1,53 @@
 namespace CSharpApp.Core.Dtos;
 
-public sealed class Product
+public sealed record Product
 {
     [JsonPropertyName("id")]
-    public int? Id { get; set; }
+    public int? Id { get; init; }
 
     [JsonPropertyName("title")]
-    public string? Title { get; set; }
+    public string? Title { get; init; }
 
     [JsonPropertyName("price")]
-    public decimal? Price { get; set; }
+    public decimal? Price { get; init; }
 
     [JsonPropertyName("description")]
-    public string? Description { get; set; }
+    public string? Description { get; init; }
 
     [JsonPropertyName("images")]
-    public List<string> Images { get; set; } = [];
+    public List<string> Images { get; init; } = [];
 
     [JsonPropertyName("thumbnail")]
-    public string? Thumbnail { get; set; }
+    public string? Thumbnail { get; init; }
 
     [JsonPropertyName("category")]
-    public string? Category { get; set; }
+    public string? Category { get; init; }
 
     [JsonPropertyName("meta")]
-    public ProductMeta? Meta { get; set; }
+    public ProductMeta? Meta { get; init; }
 }
 
-public sealed class ProductMeta
+public sealed record ProductMeta
 {
     [JsonPropertyName("createdAt")]
-    public DateTime? CreatedAt { get; set; }
+    public DateTime? CreatedAt { get; init; }
 
     [JsonPropertyName("updatedAt")]
-    public DateTime? UpdatedAt { get; set; }
+    public DateTime? UpdatedAt { get; init; }
 }
 
 /// <summary>Paged envelope returned by dummyjson list endpoints.</summary>
-public sealed class ProductsResponse
+public sealed record ProductsResponse
 {
     [JsonPropertyName("products")]
-    public List<Product> Products { get; set; } = [];
+    public List<Product> Products { get; init; } = [];
 
     [JsonPropertyName("total")]
-    public int Total { get; set; }
+    public int Total { get; init; }
 
     [JsonPropertyName("skip")]
-    public int Skip { get; set; }
+    public int Skip { get; init; }
 
     [JsonPropertyName("limit")]
-    public int Limit { get; set; }
+    public int Limit { get; init; }
 }

@@ -1,8 +1,8 @@
 namespace CSharpApp.Core.Settings;
 
-public sealed class HttpClientSettings
+public sealed record HttpClientSettings
 {
-    public int LifeTime { get; set; }
-    public int RetryCount { get; set; }
-    public int SleepDuration { get; set; }
+    public int LifeTime { get; init; }
+    public int RetryCount { get; init; }
+    public int SleepDuration { get; init; }
 }

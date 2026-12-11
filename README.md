@@ -51,6 +51,7 @@ dotnet test
 - **Error handling.** `AddProblemDetails()` and `UseExceptionHandler()` turn an unhandled exception into a ProblemDetails response with status 500 and log it once. The `traceId` in the response is the one in the logs.
 - **Health checks.** `/health/live` runs no checks, so an upstream outage does not get a healthy instance restarted. `/health/ready` also calls the upstream API, with a 5 second timeout.
 - **Cancellation.** The request's `CancellationToken` reaches the upstream call, so an aborted request stops it too.
+- **One rule for `record` and `class`.** A type that only carries data (a DTO, settings, a request) is a `sealed record` with `init` properties. A type with behaviour (a service, a handler, a middleware) is a `sealed class`.
 - **Fixes in the original code.** Product images were always empty, each request wrote a log line per product, and the response was buffered into a string before parsing.
 
 ## Security and performance concerns
