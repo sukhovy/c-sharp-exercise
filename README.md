@@ -67,9 +67,14 @@ dotnet test
 
 ## AI usage
 
-The work was done with Claude Code under the rules in [CLAUDE.md](CLAUDE.md).
+The work was done with Claude Code, an AI coding agent, under the rules in [CLAUDE.md](CLAUDE.md). I set those rules: the agent never commits, a change stays small enough to review, and the layers of Clean Architecture are kept.
 
-- AI: analysis of the original code, drafts of code, tests and documentation.
-- Me: design decisions, review of every change, all commits.
+**What the agent did.** It wrote the code, the tests and the drafts of the documentation, and ran the checks: builds, tests, the application against the live upstream API and the Docker image.
 
-Why: it speeds up the mechanical part and lets claims be checked by running things instead of assuming them.
+**What I did.** I set the scope, made the design decisions, reviewed every change and made every commit. Many of these decisions replaced what the agent had proposed or already written. Three examples out of many:
+
+- **Integration performance middleware.** I rejected the agent's first solution, a `DelegatingHandler` with a stopwatch. Knowing that Application Insights collects dependency calls with no measuring code, I asked to read the data the platform already has ([ADR 0004](docs/adr/0004-measure-upstream-calls-from-httpclient-activities.md)).
+- **Route naming.** The original naming is kept instead of the REST routes the agent started with ([ADR 0002](docs/adr/0002-keep-original-route-naming.md)).
+- **Secrets.** The upstream password was moved out of the published configuration.
+
+**Why an agent.** It speeds up the mechanical part and makes it cheap to check a claim by running it instead of assuming it. The judgment about what to build, what to leave out and what is good enough stayed with me.
