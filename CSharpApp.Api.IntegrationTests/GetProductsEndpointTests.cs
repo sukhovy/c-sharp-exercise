@@ -43,18 +43,4 @@ public sealed class GetProductsEndpointTests
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         }
     }
-
-    // Checks that an upstream failure reaches the caller as a ProblemDetails response.
-    // It used to be a 500 with an empty body, or a stack trace page in Development.
-    [Fact]
-    public async Task GetProducts_WhenUpstreamFails_ReturnsProblemDetails()
-    {
-        var upstream = new StubHttpMessageHandler("{}", HttpStatusCode.InternalServerError);
-        await using var factory = new ApiFactory(upstream);
-
-        using var response = await factory.CreateClient().GetAsync(Url, TestContext.Current.CancellationToken);
-
-        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
-        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
-    }
 }

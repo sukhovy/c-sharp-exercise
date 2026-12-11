@@ -14,4 +14,6 @@ global using CSharpApp.Application.Products;
 global using CSharpApp.Infrastructure.Configuration;
 global using Mediator;
 global using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+global using Polly.CircuitBreaker;
+global using Polly.Timeout;
 global using Serilog;

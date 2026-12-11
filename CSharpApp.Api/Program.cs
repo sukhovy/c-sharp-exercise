@@ -8,6 +8,8 @@ builder.Services.AddOpenApi();
 builder.Services.AddDefaultConfiguration(builder.Configuration);
 builder.Services.AddHttpConfiguration();
 builder.Services.AddProblemDetails();
+// A failure of the upstream API is answered with 502, 503 or 504 instead of 500.
+builder.Services.AddErrorHandlingConfiguration();
 // A caller that sends too many requests is answered with 429 before the upstream API is called.
 builder.Services.AddRateLimitingConfiguration();
 // Built-in validation of minimal API parameters (.NET 10): an invalid request is answered with 400 and the errors per field.
@@ -23,8 +25,10 @@ var app = builder.Build();
 app.UseSerilogRequestLogging();
 // One line per call to the upstream API with its duration, and their number and total time per request. Placed before the exception handler, so the total of a failed request is logged too.
 app.UseMiddleware<IntegrationPerformanceMiddleware>();
-// Unhandled exceptions become a ProblemDetails response instead of an empty 500.
+// Unhandled exceptions become a ProblemDetails response instead of an empty one.
 app.UseExceptionHandler();
+// Responses without a body, such as 404, 401 and 429, get a ProblemDetails body too.
+app.UseStatusCodePages();
 // The limits are set per endpoint below: one for the API, a stricter one for login, none for the health checks.
 app.UseRateLimiter();
 

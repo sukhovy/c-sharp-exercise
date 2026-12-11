@@ -27,6 +27,7 @@ public sealed class RateLimitingTests
         using var rejected = await client.PostAsJsonAsync("/api/v1/login", credentials, TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.TooManyRequests, rejected.StatusCode);
+        Assert.Equal("application/problem+json", rejected.Content.Headers.ContentType?.MediaType);
         Assert.Equal(RateLimitingConfiguration.LoginRequestsPerMinute, upstream.Requests.Count);
     }
 
@@ -48,6 +49,7 @@ public sealed class RateLimitingTests
         using var rejected = await client.GetAsync("/api/v1/getcategorylist", TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.TooManyRequests, rejected.StatusCode);
+        Assert.Equal("application/problem+json", rejected.Content.Headers.ContentType?.MediaType);
         Assert.Equal(RateLimitingConfiguration.ApiRequestsPerMinute, upstream.Requests.Count);
     }
 

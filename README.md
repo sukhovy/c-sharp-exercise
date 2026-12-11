@@ -67,7 +67,7 @@ dotnet test
   - The attached Postman and Insomnia collections work unchanged: they already send a Bearer token to our `/me`.
 - **Integration performance middleware.** It logs every call to the upstream API (method, address, result, duration) and, per request, the number of calls and their total time, all with the `TraceId` of the incoming request. It measures nothing by hand: it reads the activities `HttpClient` already reports, the same data OpenTelemetry would export. See [ADR 0004](docs/adr/0004-measure-upstream-calls-from-httpclient-activities.md).
 - **Request logging.** Serilog writes one summary line per incoming request. All log lines of a request carry the same `TraceId`.
-- **Error handling.** `AddProblemDetails()` and `UseExceptionHandler()` turn an unhandled exception into a ProblemDetails response with status 500 and log it once. The `traceId` in the response is the one in the logs.
+- **Error handling.** Every error response is a ProblemDetails with the `traceId` that the log lines of the request carry. A failure of the upstream API is not a 500: an error or an unreachable upstream API gives 502, a timeout 504, an open circuit breaker 503. Anything else unhandled is 500 and is logged once. All of it is built from ready mechanisms: `AddProblemDetails()`, `UseExceptionHandler()` with a status code selector and `UseStatusCodePages()`.
 - **Health checks.** `/health/live` runs no checks, so an upstream outage does not get a healthy instance restarted. `/health/ready` also calls the upstream API, with a 5 second timeout.
 - **Cancellation.** The request's `CancellationToken` reaches the upstream call, so an aborted request stops it too.
 - **One rule for `record` and `class`.** A type that only carries data (a DTO, settings, a request) is a `sealed record` with `init` properties. A type with behaviour (a service, a handler, a middleware) is a `sealed class`.
@@ -83,7 +83,6 @@ dotnet test
 
 ## Future improvements
 
-- **More specific error responses.** Every failure of the upstream API becomes 500 now. An `IExceptionHandler` can map a failed upstream call to 502 and a timeout to 504. `UseStatusCodePages()` gives responses without a body, such as 404 for an unknown product, a ProblemDetails body.
 - **Compression.** The upstream API sends the product list as 306 KB, and as 46 KB when asked to compress it; our response is 126 KB. Both sides have a ready switch: automatic decompression on the `HttpClient` handler and the response compression middleware.
 - **Metrics and tracing with OpenTelemetry.** .NET 10 already publishes metrics for memory, CPU, the thread pool and HTTP durations, and `HttpClient` reports the activities our middleware reads. OpenTelemetry can export both with no custom code. With the `Azure.Monitor.OpenTelemetry.AspNetCore` package they appear in Application Insights.
 
