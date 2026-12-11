@@ -57,6 +57,30 @@ versionedEndpointRouteBuilder.MapPost("api/v{version:apiVersion}/createproduct",
     .WithName("CreateProduct")
     .HasApiVersion(1.0);
 
+versionedEndpointRouteBuilder.MapGet("api/v{version:apiVersion}/getcategories", async (ISender sender, CancellationToken cancellationToken) =>
+    {
+        var categories = await sender.Send(new GetCategoriesQuery(), cancellationToken);
+        return categories;
+    })
+    .WithName("GetCategories")
+    .HasApiVersion(1.0);
+
+versionedEndpointRouteBuilder.MapGet("api/v{version:apiVersion}/getcategorylist", async (ISender sender, CancellationToken cancellationToken) =>
+    {
+        var names = await sender.Send(new GetCategoryListQuery(), cancellationToken);
+        return names;
+    })
+    .WithName("GetCategoryList")
+    .HasApiVersion(1.0);
+
+versionedEndpointRouteBuilder.MapGet("api/v{version:apiVersion}/getproductsbycategory/{slug}", async (string slug, ISender sender, CancellationToken cancellationToken) =>
+    {
+        var products = await sender.Send(new GetProductsByCategoryQuery(slug), cancellationToken);
+        return products;
+    })
+    .WithName("GetProductsByCategory")
+    .HasApiVersion(1.0);
+
 // Self: the process answers. No checks run, so an upstream outage does not get a healthy instance restarted.
 app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
 // Self and the upstream API: the instance can actually serve requests.

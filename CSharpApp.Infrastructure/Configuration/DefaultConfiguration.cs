@@ -8,6 +8,7 @@ public static class DefaultConfiguration
         services.Configure<HttpClientSettings>(configuration.GetSection(nameof(HttpClientSettings)));
 
         services.AddSingleton<IProductsService, ProductsService>();
+        services.AddSingleton<ICategoriesService, CategoriesService>();
         services.AddMediatR(mediatr => mediatr.RegisterServicesFromAssemblyContaining<GetProductsQuery>());
 
         return services;

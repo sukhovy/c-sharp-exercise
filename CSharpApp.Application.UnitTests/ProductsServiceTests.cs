@@ -70,10 +70,4 @@ public sealed class ProductsServiceTests
         var settings = new RestApiSettings { Products = "products", Product = "products" };
         return new ProductsService(new StubHttpClientFactory(upstream), Options.Create(settings), _logger);
     }
-
-    private sealed class StubHttpClientFactory(HttpMessageHandler handler) : IHttpClientFactory
-    {
-        public HttpClient CreateClient(string name) =>
-            new(handler, disposeHandler: false) { BaseAddress = new Uri("https://upstream.test/") };
-    }
 }
