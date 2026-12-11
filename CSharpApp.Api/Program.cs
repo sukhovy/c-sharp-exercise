@@ -1,7 +1,6 @@
 var builder = WebApplication.CreateBuilder(args);
 
-var logger = new LoggerConfiguration().ReadFrom.Configuration(builder.Configuration).CreateLogger();
-builder.Logging.ClearProviders().AddSerilog(logger);
+builder.Services.AddSerilog(logger => logger.ReadFrom.Configuration(builder.Configuration));
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -13,6 +12,9 @@ builder.Services.AddProblemDetails();
 builder.Services.AddApiVersioning(options => options.ApiVersionReader = new UrlSegmentApiVersionReader());
 
 var app = builder.Build();
+
+// One summary line per incoming request. It shares its TraceId with every log line written while handling it.
+app.UseSerilogRequestLogging();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

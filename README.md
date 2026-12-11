@@ -40,8 +40,13 @@ dotnet test
 - **Retries with `Microsoft.Extensions.Http.Resilience`.** It replaces `Microsoft.Extensions.Http.Polly`, which depends on a deprecated package. POST, PUT, PATCH and DELETE are not retried: repeating them could apply a change twice.
 - **CQRS with MediatR 12.5.0.** See [ADR 0001](docs/adr/0001-use-mediatr-12.5.0.md).
 - **Cancellation.** The request's `CancellationToken` reaches the upstream call, so an aborted request stops it too.
+- **Request logging and correlation.** Serilog request logging middleware writes one summary line per incoming request with its duration. All log lines written while handling a request carry the same `TraceId`, so they can be matched to each other and to the request.
 - **Health checks.** `/health/live` reports the process itself and runs no checks, so an upstream outage does not get a healthy instance restarted. `/health/ready` also calls the upstream API, with a 5 second timeout.
 - **Fixes in the original code.** Product images were always empty, each request wrote a log line per product, and the response was buffered into a string before parsing.
+
+## Future improvements
+
+- **OpenTelemetry with Application Insights.** Not implemented. The best way to measure dependency requests is OpenTelemetry: .NET already produces a trace span and a duration metric for every `HttpClient` call, so no custom code is needed. Exported to Azure Monitor, they appear in Application Insights as dependencies with timings, next to the incoming request that caused them. It takes the `Azure.Monitor.OpenTelemetry.AspNetCore` package and one line in `Program.cs`, enabled only when a connection string is configured.
 
 ## AI usage
 
