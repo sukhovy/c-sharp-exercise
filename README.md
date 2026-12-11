@@ -39,6 +39,7 @@ dotnet test
 - **Settings through `IOptions`.** The original read them from a second service container built with `BuildServiceProvider()`.
 - **Retries with `Microsoft.Extensions.Http.Resilience`.** It replaces `Microsoft.Extensions.Http.Polly`, which depends on a deprecated package. POST, PUT, PATCH and DELETE are not retried: repeating them could apply a change twice.
 - **CQRS with MediatR 12.5.0.** See [ADR 0001](docs/adr/0001-use-mediatr-12.5.0.md).
+- **New endpoints keep the original route naming.** See [ADR 0002](docs/adr/0002-keep-original-route-naming.md).
 - **Cancellation.** The request's `CancellationToken` reaches the upstream call, so an aborted request stops it too.
 - **Request logging and correlation.** Serilog request logging middleware writes one summary line per incoming request with its duration. All log lines written while handling a request carry the same `TraceId`, so they can be matched to each other and to the request.
 - **Error handling.** Unhandled exceptions become a ProblemDetails response with status 500. Its `traceId` is the same id the log lines of that request carry. Mapping upstream failures to more specific status codes is not done yet.
