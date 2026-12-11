@@ -2,6 +2,8 @@ namespace CSharpApp.Core.Settings;
 
 public sealed class RestApiSettings
 {
+    public const string HttpClientName = "RestApi";
+
     public string? BaseUrl { get; set; }
     public string? Products { get; set; }
     public string? Categories { get; set; }

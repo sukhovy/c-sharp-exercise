@@ -6,7 +6,7 @@ builder.Logging.ClearProviders().AddSerilog(logger);
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
-builder.Services.AddDefaultConfiguration();
+builder.Services.AddDefaultConfiguration(builder.Configuration);
 builder.Services.AddHttpConfiguration();
 builder.Services.AddProblemDetails();
 // The version is part of the route (api/v{version}), so read it from the URL segment only.

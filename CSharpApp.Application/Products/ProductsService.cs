@@ -2,22 +2,24 @@ namespace CSharpApp.Application.Products;
 
 public class ProductsService : IProductsService
 {
-    private readonly HttpClient _httpClient;
+    private readonly IHttpClientFactory _httpClientFactory;
     private readonly RestApiSettings _restApiSettings;
     private readonly ILogger<ProductsService> _logger;
 
-    public ProductsService(IOptions<RestApiSettings> restApiSettings,
+    public ProductsService(IHttpClientFactory httpClientFactory,
+        IOptions<RestApiSettings> restApiSettings,
         ILogger<ProductsService> logger)
     {
-        _httpClient = new HttpClient();
+        _httpClientFactory = httpClientFactory;
         _restApiSettings = restApiSettings.Value;
         _logger = logger;
     }
 
     public async Task<IReadOnlyCollection<Product>> GetProducts()
     {
-        _httpClient.BaseAddress = new Uri(_restApiSettings.BaseUrl!);
-        var response = await _httpClient.GetAsync(_restApiSettings.Products);
+        // Created per call: this service is a singleton, a cached client would pin its handler and miss DNS changes.
+        var httpClient = _httpClientFactory.CreateClient(RestApiSettings.HttpClientName);
+        var response = await httpClient.GetAsync(_restApiSettings.Products);
         response.EnsureSuccessStatusCode();
         var content = await response.Content.ReadAsStringAsync();
         var res = JsonSerializer.Deserialize<ProductsResponse>(content)?.Products ?? [];
