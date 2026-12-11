@@ -11,16 +11,24 @@ internal sealed class StubHttpMessageHandler(string json, params HttpStatusCode[
 {
     public List<HttpRequestMessage> Requests { get; } = [];
 
-    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    /// <summary>Request bodies in the order received, read while the request is still alive.</summary>
+    public List<string> RequestBodies { get; } = [];
+
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
         var status = statuses.Length == 0
             ? HttpStatusCode.OK
             : statuses[Math.Min(Requests.Count, statuses.Length - 1)];
         Requests.Add(request);
+        if (request.Content is not null)
+        {
+            var body = await request.Content.ReadAsStringAsync(cancellationToken);
+            RequestBodies.Add(body);
+        }
 
-        return Task.FromResult(new HttpResponseMessage(status)
+        return new HttpResponseMessage(status)
         {
             Content = new StringContent(json, Encoding.UTF8, "application/json"),
-        });
+        };
     }
 }

@@ -8,6 +8,8 @@ builder.Services.AddOpenApi();
 builder.Services.AddDefaultConfiguration(builder.Configuration);
 builder.Services.AddHttpConfiguration();
 builder.Services.AddProblemDetails();
+// Built-in validation of minimal API parameters (.NET 10): an invalid request is answered with 400 and the errors per field.
+builder.Services.AddValidation();
 // In Development a request that cannot be bound throws by default and would end up as 500. Keep it 400 everywhere.
 builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false);
 // The version is part of the route (api/v{version}), so read it from the URL segment only.
@@ -44,6 +46,15 @@ versionedEndpointRouteBuilder.MapGet("api/v{version:apiVersion}/getproduct/{id}"
         return product is null ? Results.NotFound() : Results.Ok(product);
     })
     .WithName("GetProduct")
+    .HasApiVersion(1.0);
+
+versionedEndpointRouteBuilder.MapPost("api/v{version:apiVersion}/createproduct", async (CreateProductCommand command, ISender sender, CancellationToken cancellationToken) =>
+    {
+        var product = await sender.Send(command, cancellationToken);
+        // No Location header: the upstream API only simulates the write, so the new product cannot be read back.
+        return Results.Created((string?)null, product);
+    })
+    .WithName("CreateProduct")
     .HasApiVersion(1.0);
 
 // Self: the process answers. No checks run, so an upstream outage does not get a healthy instance restarted.

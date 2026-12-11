@@ -30,6 +30,16 @@ public sealed class ProductsService(
         return await response.Content.ReadFromJsonAsync<Product>(cancellationToken);
     }
 
+    public async Task<Product> CreateProduct(Product product, CancellationToken cancellationToken)
+    {
+        var httpClient = CreateClient();
+        var path = $"{restApiSettings.Value.Product}/add";
+        using var response = await httpClient.PostAsJsonAsync(path, product, cancellationToken);
+        response.EnsureSuccessStatusCode();
+        var created = await response.Content.ReadFromJsonAsync<Product>(cancellationToken);
+        return created ?? throw new InvalidOperationException("The upstream API returned no product for a successful create.");
+    }
+
     // Created per call: this service is a singleton, a cached client would pin its handler and miss DNS changes.
     private HttpClient CreateClient() => httpClientFactory.CreateClient(RestApiSettings.HttpClientName);
 }
